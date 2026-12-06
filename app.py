@@ -41,3 +41,9 @@ if not data.empty:
     ).properties(height=350)
 
     st.altair_chart(chart, use_container_width=True)
+# ऊपर के सारे एडमिन/शेयर आइकन छुपाने के लिए
+st.markdown("""
+    <style>
+    header {visibility: hidden;}
+    </style>
+""", unsafe_allow_html=True)
