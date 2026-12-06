@@ -2,29 +2,60 @@ import streamlit as st
 import pandas as pd
 import yfinance as yf
 import altair as alt
+from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(page_title="Live Indian Stock & Crypto Terminal", page_icon="📈", layout="centered")
 
-# --- ऊपर की पट्टी (पेंसिल/गिटहब) छुपाना ---
-st.markdown("""
-    <style>
-    header[data-testid="stHeader"], #MainMenu, footer {
-        display: none !important;
-    }
-    .stButton > button {
-        background-color: #1F6FEB !important;
-        color: #FFFFFF !important;
-        border: none !important;
-        border-radius: 8px !important;
-        padding: 0.45rem 1rem !important;
-    }
-    .stButton > button:hover {
-        background-color: #388BFD !important;
-    }
-    </style>
-""", unsafe_allow_html=True)
+# --- हर 10 सेकंड में अपने आप लाइव डेटा अपडेट करेगा (बिना बटन दबाए) ---
+st_autorefresh(interval=20000, key="live_market_auto_refresh")
 
-st.title("📈 Live Indian Stock & Crypto Terminal")
+# --- ऊपर की पट्टी: टाइटल और Dark/Light Theme Toggle ---
+top_col1, top_col2 = st.columns([3, 1.2])
+with top_col1:
+    st.title("📈 Live Indian Stock & Crypto Terminal")
+with top_col2:
+    st.write("")
+    dark_mode = st.toggle("🌙 Dark Mode", value=True)
+
+# --- दोनों थीम (Dark & Light) के लिए 100% क्लियर CSS ---
+if dark_mode:
+    st.markdown("""
+        <style>
+        header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
+        .stApp { background-color: #12161F !important; color: #E6EDF3 !important; }
+        h1, h2, h3, p, label, span, .stMarkdown { color: #E6EDF3 !important; }
+        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
+            background-color: #1E2430 !important;
+            color: #E6EDF3 !important;
+            border-color: #30363D !important;
+        }
+        ul[role="listbox"], ul[role="listbox"] li {
+            background-color: #1E2430 !important;
+            color: #E6EDF3 !important;
+        }
+        [data-testid="stMetricValue"] { color: #FFFFFF !important; }
+        [data-testid="stMetricLabel"] p { color: #9BA3B4 !important; }
+        </style>
+    """, unsafe_allow_html=True)
+else:
+    st.markdown("""
+        <style>
+        header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
+        .stApp { background-color: #F8FAFC !important; color: #0F172A !important; }
+        h1, h2, h3, p, label, span, .stMarkdown { color: #0F172A !important; }
+        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border-color: #CBD5E1 !important;
+        }
+        ul[role="listbox"], ul[role="listbox"] li {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stMetricValue"] { color: #0F172A !important; }
+        [data-testid="stMetricLabel"] p { color: #475569 !important; }
+        </style>
+    """, unsafe_allow_html=True)
 
 # --- भारत की प्रमुख कंपनियाँ (NSE) और टॉप क्रिप्टोकरेंसी ---
 INDIAN_STOCKS = {
@@ -80,8 +111,8 @@ CRYPTO_COINS = {
     "Shiba Inu (SHIB)": "SHIB-INR"
 }
 
-# --- मार्केट और कंपनी चुनने के कंट्रोल (Searchable Dropdown) ---
-st.markdown("### 🔍 अपना मार्केट और कंपनी चुनें (आप टाइप करके सर्च भी कर सकते हैं)")
+# --- मार्केट और कंपनी चुनने के कंट्रोल ---
+st.markdown("### 🔍 अपना मार्केट और कंपनी चुनें")
 c_market, c_asset, c_time = st.columns([1.2, 1.8, 1])
 
 with c_market:
@@ -108,9 +139,7 @@ elif period_choice == "5d":
 else:
     interval_choice = "1d"
 
-if st.button("🔄 लाइव डेटा सिंक करें"):
-    st.rerun()
-
+st.caption("🟢 Auto-Live Sync चालू है — हर 10 सेकंड में रेट अपने आप अपडेट हो रहा है")
 st.divider()
 
 # --- लाइव डेटा खींचना ---
@@ -143,9 +172,12 @@ if not data.empty:
         delta=f"₹ {change_val:,.2f} ({change_pct}%)"
     )
 
-    # --- स्मूथ इंटरैक्टिव चार्ट (Eye-Comfort Dark Background के साथ) ---
+    # --- स्मूथ इंटरैक्टिव चार्ट (Dark & Light दोनों में परफेक्ट) ---
     line_color = "#00E676" if change_val >= 0 else "#FF5252"
     fill_rgba = "rgba(0, 230, 118, 0.22)" if change_val >= 0 else "rgba(255, 82, 82, 0.22)"
+    chart_bg = "#12161F" if dark_mode else "#F8FAFC"
+    axis_color = "#9BA3B4" if dark_mode else "#475569"
+    grid_color = "#232936" if dark_mode else "#E2E8F0"
 
     nearest = alt.selection_point(nearest=True, on="mouseover", fields=["Time"], empty=False)
 
@@ -174,7 +206,7 @@ if not data.empty:
         ]
     ).add_params(nearest)
 
-    points = line.mark_point(color=line_color, fill="#12161F", size=120, strokeWidth=3).encode(
+    points = line.mark_point(color=line_color, fill=chart_bg, size=120, strokeWidth=3).encode(
         opacity=alt.condition(nearest, alt.value(1), alt.value(0))
     )
 
@@ -182,15 +214,15 @@ if not data.empty:
 
     final_chart = alt.layer(line, selectors, points, rules).properties(
         height=360,
-        background="#12161F"
+        background=chart_bg
     ).configure_view(
         strokeWidth=0,
-        fill="#12161F"
+        fill=chart_bg
     ).configure_axis(
-        labelColor="#9BA3B4",
-        titleColor="#9BA3B4",
-        gridColor="#232936",
-        domainColor="#232936"
+        labelColor=axis_color,
+        titleColor=axis_color,
+        gridColor=grid_color,
+        domainColor=grid_color
     )
 
     st.altair_chart(final_chart, use_container_width=True)
@@ -209,4 +241,4 @@ if not data.empty:
     c2.metric("आज की कुल वैल्यू", f"₹ {current_value:,.2f}")
     c3.metric("शुद्ध लाभ / हानि (P&L)", f"₹ {net_profit_loss:,.2f}", f"{change_pct}%")
 else:
-    st.warning("डेटा लोड नहीं हो पाया, कृपया थोड़ा इंतजार करें या रिफ्रेश दबाएं।")
+    st.warning("डेटा लोड नहीं हो पाया, कृपया थोड़ा इंतजार करें...")
