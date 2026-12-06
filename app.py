@@ -5,31 +5,74 @@ import altair as alt
 
 st.set_page_config(page_title="Live Market & Profit Terminal", page_icon="📈", layout="centered")
 
-# --- ऊपर की पट्टी: Dark Mode टॉगल और Share बटन ---
+# --- ऊपर की पट्टी: टाइटल और Eye-Comfort Dark Mode स्विच ---
 top_col1, top_col2 = st.columns([3, 1])
 with top_col1:
     st.title("📈 Live Indian Stock & Crypto Terminal")
 with top_col2:
     st.write("")
-    dark_mode = st.toggle("🌙 Dark Mode", value=False)
+    dark_mode = st.toggle("🌙 Eye-Comfort Dark", value=True)
 
-# Dark Mode और Clean UI के लिए कस्टम CSS
+# --- CSS: ऊपर की पट्टी (पेंसिल/गिटहब) हटाना और Eye-Comfort थीम सेट करना ---
 if dark_mode:
     st.markdown("""
         <style>
-        .stApp { background-color: #0E1117; color: #FAFAFA; }
-        [data-testid="stMetricValue"], [data-testid="stMetricLabel"] { color: #FAFAFA !important; }
-        #MainMenu, footer {visibility: hidden;}
+        /* ऊपर की पूरी पट्टी और फुटर छुपाना */
+        header[data-testid="stHeader"], #MainMenu, footer {
+            display: none !important;
+        }
+        /* Eye-Comfort स्लेट डार्क बैकग्राउंड */
+        .stApp {
+            background-color: #12161F;
+            color: #E6EDF3;
+        }
+        /* सभी हेडिंग्स और लेबल को साफ हल्का सफेद रखना */
+        h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p {
+            color: #E6EDF3 !important;
+        }
+        /* Selectbox और Number Input को डार्क स्टाइल देना */
+        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
+            background-color: #1E2430 !important;
+            color: #E6EDF3 !important;
+            border-color: #30363D !important;
+        }
+        div[data-baseweb="select"] span, input {
+            color: #E6EDF3 !important;
+        }
+        /* रिफ्रेश बटन को सुंदर डार्क स्टाइल देना */
+        .stButton > button {
+            background-color: #1F6FEB !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 8px !important;
+            padding: 0.45rem 1rem !important;
+        }
+        .stButton > button:hover {
+            background-color: #388BFD !important;
+        }
+        /* Metric कार्ड्स के नंबर साफ दिखाना */
+        [data-testid="stMetricValue"] {
+            color: #FFFFFF !important;
+        }
+        [data-testid="stMetricLabel"] p {
+            color: #9BA3B4 !important;
+        }
         </style>
     """, unsafe_allow_html=True)
 else:
     st.markdown("""
         <style>
-        #MainMenu, footer {visibility: hidden;}
+        header[data-testid="stHeader"], #MainMenu, footer {
+            display: none !important;
+        }
+        .stApp {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
         </style>
     """, unsafe_allow_html=True)
 
-# --- सीधे स्क्रीन पर मार्केट और कंपनी चुनने के कंट्रोल ---
+# --- मार्केट और कंपनी चुनने के कंट्रोल ---
 st.markdown("### 🔍 अपना मार्केट और कंपनी चुनें")
 c_market, c_asset, c_time = st.columns([1.2, 1.5, 1])
 
@@ -68,14 +111,8 @@ elif period_choice == "5d":
 else:
     interval_choice = "1d"
 
-# रिफ्रेश और शेयर बार
-btn_col1, btn_col2 = st.columns([1, 2])
-with btn_col1:
-    if st.button("🔄 लाइव डेटा सिंक करें"):
-        st.rerun()
-with btn_col2:
-    with st.expander("🔗 इस ऐप को शेयर करें (Share Link)"):
-        st.code("https://streamlit.app", language="text")
+if st.button("🔄 लाइव डेटा सिंक करें"):
+    st.rerun()
 
 st.divider()
 
@@ -109,9 +146,11 @@ if not data.empty:
         delta=f"₹ {change_val:,.2f} ({change_pct}%)"
     )
 
-    # --- स्मूथ इंटरैक्टिव चार्ट (Ball Point & Tooltip के साथ) ---
-    line_color = "#00C805" if change_val >= 0 else "#FF4B4B"
-    fill_rgba = "rgba(0, 200, 5, 0.25)" if change_val >= 0 else "rgba(255, 75, 75, 0.25)"
+    # --- स्मूथ इंटरैक्टिव चार्ट (Dark & Light दोनों में साफ दिखने वाला) ---
+    line_color = "#00E676" if change_val >= 0 else "#FF5252"
+    fill_rgba = "rgba(0, 230, 118, 0.22)" if change_val >= 0 else "rgba(255, 82, 82, 0.22)"
+    axis_text_color = "#9BA3B4" if dark_mode else "#475569"
+    grid_color = "#232936" if dark_mode else "#E2E8F0"
 
     nearest = alt.selection_point(nearest=True, on="mouseover", fields=["Time"], empty=False)
 
@@ -122,7 +161,7 @@ if not data.empty:
             gradient="linear",
             stops=[
                 alt.GradientStop(color=fill_rgba, offset=0),
-                alt.GradientStop(color="rgba(255, 255, 255, 0.0)", offset=1),
+                alt.GradientStop(color="rgba(18, 22, 31, 0.0)", offset=1),
             ],
             x1=1, x2=1, y1=1, y2=0
         )
@@ -140,13 +179,21 @@ if not data.empty:
         ]
     ).add_params(nearest)
 
-    points = line.mark_point(color=line_color, fill="white", size=120, strokeWidth=3).encode(
+    points = line.mark_point(color=line_color, fill="#12161F" if dark_mode else "white", size=120, strokeWidth=3).encode(
         opacity=alt.condition(nearest, alt.value(1), alt.value(0))
     )
 
-    rules = alt.Chart(df).mark_rule(color="gray", strokeDash=[4, 4]).encode(x="Time:T").transform_filter(nearest)
+    rules = alt.Chart(df).mark_rule(color="#6E7681", strokeDash=[4, 4]).encode(x="Time:T").transform_filter(nearest)
 
-    final_chart = alt.layer(line, selectors, points, rules).properties(height=360)
+    final_chart = alt.layer(line, selectors, points, rules).properties(height=360).configure_view(
+        strokeWidth=0
+    ).configure_axis(
+        labelColor=axis_text_color,
+        titleColor=axis_text_color,
+        gridColor=grid_color,
+        domainColor=grid_color
+    )
+
     st.altair_chart(final_chart, use_container_width=True)
 
     # --- लाइव Profit / Loss कैलकुलेटर ---
