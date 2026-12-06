@@ -6,10 +6,8 @@ from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(page_title="Live Indian Stock & Crypto Terminal", page_icon="📈", layout="centered")
 
-# --- हर 10 सेकंड में अपने आप लाइव डेटा अपडेट करेगा ---
 st_autorefresh(interval=10000, key="live_market_auto_refresh")
 
-# --- ऊपर की पट्टी: टाइटल और Dark/Light Theme Toggle ---
 top_col1, top_col2 = st.columns([3, 1.2])
 with top_col1:
     st.title("📈 Live Indian Stock & Crypto Terminal")
@@ -17,15 +15,12 @@ with top_col2:
     st.write("")
     dark_mode = st.toggle("🌙 Dark Mode", value=True)
 
-# --- दोनों थीम (Dark & Light) के लिए 100% परफेक्ट और क्लियर CSS ---
 if dark_mode:
     st.markdown("""
         <style>
         header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
         .stApp { background-color: #12161F !important; color: #FFFFFF !important; }
         h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #FFFFFF !important; }
-        
-        /* Selectbox और Input की सभी परतों को Dark रखना */
         div[data-baseweb="select"] > div,
         div[data-baseweb="select"] > div > div,
         div[data-baseweb="input"] > div,
@@ -34,18 +29,12 @@ if dark_mode:
             color: #FFFFFF !important;
             border-color: #30363D !important;
         }
-        div[data-baseweb="select"] *, input {
-            color: #FFFFFF !important;
-        }
+        div[data-baseweb="select"] *, input { color: #FFFFFF !important; }
         ul[role="listbox"], ul[role="listbox"] li {
             background-color: #1E2430 !important;
             color: #FFFFFF !important;
         }
-        ul[role="listbox"] li:hover {
-            background-color: #2D3545 !important;
-        }
-        
-        /* Metric कार्ड्स और Delta बैज (Dark) */
+        ul[role="listbox"] li:hover { background-color: #2D3545 !important; }
         [data-testid="stMetricValue"] { color: #FFFFFF !important; }
         [data-testid="stMetricLabel"] p { color: #9BA3B4 !important; }
         </style>
@@ -56,8 +45,6 @@ else:
         header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
         .stApp { background-color: #F8FAFC !important; color: #0F172A !important; }
         h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #0F172A !important; }
-        
-        /* Selectbox और Input की सभी परतों को एकदम White और अक्षरों को Black रखना */
         div[data-baseweb="select"] > div,
         div[data-baseweb="select"] > div > div,
         div[data-baseweb="input"] > div,
@@ -66,18 +53,12 @@ else:
             color: #0F172A !important;
             border-color: #CBD5E1 !important;
         }
-        div[data-baseweb="select"] *, input {
-            color: #0F172A !important;
-        }
+        div[data-baseweb="select"] *, input { color: #0F172A !important; }
         ul[role="listbox"], ul[role="listbox"] li {
             background-color: #FFFFFF !important;
             color: #0F172A !important;
         }
-        ul[role="listbox"] li:hover {
-            background-color: #E2E8F0 !important;
-        }
-        
-        /* Metric कार्ड्स और Delta बैज (Light) */
+        ul[role="listbox"] li:hover { background-color: #E2E8F0 !important; }
         [data-testid="stMetricValue"] { color: #0F172A !important; }
         [data-testid="stMetricLabel"] p { color: #475569 !important; }
         [data-testid="stMetricDelta"] {
@@ -88,7 +69,6 @@ else:
         </style>
     """, unsafe_allow_html=True)
 
-# --- भारत की प्रमुख कंपनियाँ (NSE) और टॉप क्रिप्टोकरेंसी ---
 INDIAN_STOCKS = {
     "Reliance Industries": "RELIANCE.NS",
     "Tata Consultancy Services (TCS)": "TCS.NS",
@@ -142,7 +122,6 @@ CRYPTO_COINS = {
     "Shiba Inu (SHIB)": "SHIB-INR"
 }
 
-# --- मार्केट और कंपनी चुनने के कंट्रोल ---
 st.markdown("### 🔍 अपना मार्केट और कंपनी चुनें")
 c_market, c_asset, c_time = st.columns([1.2, 1.8, 1])
 
@@ -173,7 +152,6 @@ else:
 st.caption("🟢 Auto-Live Sync चालू है — हर 10 सेकंड में रेट अपने आप अपडेट हो रहा है")
 st.divider()
 
-# --- लाइव डेटा खींचना ---
 data = yf.download(ticker_symbol, period=period_choice, interval=interval_choice, progress=False)
 
 if not data.empty:
@@ -182,7 +160,6 @@ if not data.empty:
     if isinstance(df["Price"], pd.DataFrame):
         df["Price"] = df["Price"].iloc[:, 0]
 
-    # भारतीय समय (IST) में बदलना
     if df["Time"].dt.tz is None:
         df["Time"] = df["Time"].dt.tz_localize("UTC").dt.tz_convert("Asia/Kolkata")
     else:
@@ -203,7 +180,6 @@ if not data.empty:
         delta=f"₹ {change_val:,.2f} ({change_pct}%)"
     )
 
-    # --- स्मूथ इंटरैक्टिव चार्ट (Dark & Light दोनों में परफेक्ट) ---
     line_color = "#00C853" if change_val >= 0 else "#FF3D00"
     fill_rgba = "rgba(0, 200, 83, 0.22)" if change_val >= 0 else "rgba(255, 61, 0, 0.22)"
     chart_bg = "#12161F" if dark_mode else "#F8FAFC"
@@ -258,7 +234,6 @@ if not data.empty:
 
     st.altair_chart(final_chart, use_container_width=True)
 
-    # --- लाइव Profit / Loss कैलकुलेटर ---
     st.divider()
     st.subheader("🧮 लाइव Profit / Loss कैलकुलेटर")
     invest_amount = st.number_input("निवेश की राशि डालें (₹ में):", min_value=100, max_value=10000000, value=10000, step=1000)
@@ -272,3 +247,4 @@ if not data.empty:
     c2.metric("आज की कुल वैल्यू", f"₹ {current_value:,.2f}")
     c3.metric("शुद्ध लाभ / हानि (P&L)", f"₹ {net_profit_loss:,.2f}", f"{change_pct}%")
 else:
+    st.warning("डेटा लोड नहीं हो पाया, कृपया थोड़ा इंतजार करें...")
