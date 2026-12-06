@@ -6,8 +6,10 @@ from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(page_title="Live Indian Stock & Crypto Terminal", page_icon="📈", layout="centered")
 
+# --- हर 10 सेकंड में अपने आप लाइव डेटा अपडेट करेगा ---
 st_autorefresh(interval=10000, key="live_market_auto_refresh")
 
+# --- ऊपर की पट्टी: टाइटल और Dark/Light Theme Toggle ---
 top_col1, top_col2 = st.columns([3, 1.2])
 with top_col1:
     st.title("📈 Live Indian Stock & Crypto Terminal")
@@ -15,26 +17,34 @@ with top_col2:
     st.write("")
     dark_mode = st.toggle("🌙 Dark Mode", value=True)
 
+# --- दोनों थीम (Dark & Light) के लिए High-Specificity CSS ---
 if dark_mode:
     st.markdown("""
         <style>
         header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
-        .stApp { background-color: #12161F !important; color: #FFFFFF !important; }
+        [data-testid="stAppViewContainer"], .stApp { background-color: #12161F !important; color: #FFFFFF !important; }
         h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #FFFFFF !important; }
-        div[data-baseweb="select"] > div,
-        div[data-baseweb="select"] > div > div,
-        div[data-baseweb="input"] > div,
-        div[data-baseweb="base-input"] {
+
+        /* Selectbox और Number Input बॉक्स (Dark Mode) */
+        [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] div[data-baseweb="input"] > div,
+        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] button {
             background-color: #1E2430 !important;
             color: #FFFFFF !important;
             border-color: #30363D !important;
         }
-        div[data-baseweb="select"] *, input { color: #FFFFFF !important; }
-        ul[role="listbox"], ul[role="listbox"] li {
+        [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] div[data-baseweb="select"] *,
+        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] input {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+        }
+        div[data-baseweb="popover"] ul, div[data-baseweb="popover"] li {
             background-color: #1E2430 !important;
             color: #FFFFFF !important;
         }
-        ul[role="listbox"] li:hover { background-color: #2D3545 !important; }
+        div[data-baseweb="popover"] li:hover { background-color: #2D3545 !important; }
+
+        /* Metric कार्ड्स (Dark Mode) */
         [data-testid="stMetricValue"] { color: #FFFFFF !important; }
         [data-testid="stMetricLabel"] p { color: #9BA3B4 !important; }
         </style>
@@ -43,22 +53,29 @@ else:
     st.markdown("""
         <style>
         header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
-        .stApp { background-color: #F8FAFC !important; color: #0F172A !important; }
+        [data-testid="stAppViewContainer"], .stApp { background-color: #F8FAFC !important; color: #0F172A !important; }
         h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #0F172A !important; }
-        div[data-baseweb="select"] > div,
-        div[data-baseweb="select"] > div > div,
-        div[data-baseweb="input"] > div,
-        div[data-baseweb="base-input"] {
+
+        /* Selectbox और Number Input बॉक्स (Light Mode - एकदम सफेद बॉक्स और काले अक्षर) */
+        [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] div[data-baseweb="input"] > div,
+        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] button {
             background-color: #FFFFFF !important;
             color: #0F172A !important;
             border-color: #CBD5E1 !important;
         }
-        div[data-baseweb="select"] *, input { color: #0F172A !important; }
-        ul[role="listbox"], ul[role="listbox"] li {
+        [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] div[data-baseweb="select"] *,
+        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] input {
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A !important;
+        }
+        div[data-baseweb="popover"] ul, div[data-baseweb="popover"] li {
             background-color: #FFFFFF !important;
             color: #0F172A !important;
         }
-        ul[role="listbox"] li:hover { background-color: #E2E8F0 !important; }
+        div[data-baseweb="popover"] li:hover { background-color: #E2E8F0 !important; }
+
+        /* Metric कार्ड्स (Light Mode) */
         [data-testid="stMetricValue"] { color: #0F172A !important; }
         [data-testid="stMetricLabel"] p { color: #475569 !important; }
         [data-testid="stMetricDelta"] {
@@ -69,6 +86,7 @@ else:
         </style>
     """, unsafe_allow_html=True)
 
+# --- भारत की प्रमुख कंपनियाँ (NSE) और टॉप क्रिप्टोकरेंसी ---
 INDIAN_STOCKS = {
     "Reliance Industries": "RELIANCE.NS",
     "Tata Consultancy Services (TCS)": "TCS.NS",
@@ -122,6 +140,7 @@ CRYPTO_COINS = {
     "Shiba Inu (SHIB)": "SHIB-INR"
 }
 
+# --- मार्केट और कंपनी चुनने के कंट्रोल ---
 st.markdown("### 🔍 अपना मार्केट और कंपनी चुनें")
 c_market, c_asset, c_time = st.columns([1.2, 1.8, 1])
 
@@ -152,6 +171,7 @@ else:
 st.caption("🟢 Auto-Live Sync चालू है — हर 10 सेकंड में रेट अपने आप अपडेट हो रहा है")
 st.divider()
 
+# --- लाइव डेटा खींचना ---
 data = yf.download(ticker_symbol, period=period_choice, interval=interval_choice, progress=False)
 
 if not data.empty:
@@ -236,15 +256,3 @@ if not data.empty:
 
     st.divider()
     st.subheader("🧮 लाइव Profit / Loss कैलकुलेटर")
-    invest_amount = st.number_input("निवेश की राशि डालें (₹ में):", min_value=100, max_value=10000000, value=10000, step=1000)
-
-    units_bought = invest_amount / start_price
-    current_value = units_bought * latest_price
-    net_profit_loss = current_value - invest_amount
-
-    c1, c2, c3 = st.columns(3)
-    c1.metric("खरीदी गई मात्रा (Units)", f"{units_bought:.4f}")
-    c2.metric("आज की कुल वैल्यू", f"₹ {current_value:,.2f}")
-    c3.metric("शुद्ध लाभ / हानि (P&L)", f"₹ {net_profit_loss:,.2f}", f"{change_pct}%")
-else:
-    st.warning("डेटा लोड नहीं हो पाया, कृपया थोड़ा इंतजार करें...")
