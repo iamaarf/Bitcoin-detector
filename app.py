@@ -5,44 +5,79 @@ import altair as alt
 
 st.set_page_config(page_title="Live Market & Profit Terminal", page_icon="📈", layout="centered")
 
-# एडमिन/शेयर बार छुपाना ताकि वेबसाइट एकदम प्रोफेशनल लगे
-st.markdown("""
-    <style>
-    header {visibility: hidden;}
-    </style>
-""", unsafe_allow_html=True)
+# --- ऊपर की पट्टी: Dark Mode टॉगल और Share बटन ---
+top_col1, top_col2 = st.columns([3, 1])
+with top_col1:
+    st.title("📈 Live Indian Stock & Crypto Terminal")
+with top_col2:
+    st.write("")
+    dark_mode = st.toggle("🌙 Dark Mode", value=False)
 
-st.title("📈 Live Indian Stock & Crypto Terminal")
+# Dark Mode और Clean UI के लिए कस्टम CSS
+if dark_mode:
+    st.markdown("""
+        <style>
+        .stApp { background-color: #0E1117; color: #FAFAFA; }
+        [data-testid="stMetricValue"], [data-testid="stMetricLabel"] { color: #FAFAFA !important; }
+        #MainMenu, footer {visibility: hidden;}
+        </style>
+    """, unsafe_allow_html=True)
+else:
+    st.markdown("""
+        <style>
+        #MainMenu, footer {visibility: hidden;}
+        </style>
+    """, unsafe_allow_html=True)
 
-# --- साइडबार: मार्केट और एसेट चुनना ---
-st.sidebar.header("⚙️ मार्केट सेटिंग्स")
-market_type = st.sidebar.radio("मार्केट चुनें:", ["🇮🇳 भारतीय शेयर बाजार (NSE)", "🪙 क्रिप्टोकरेंसी (Crypto)"])
+# --- सीधे स्क्रीन पर मार्केट और कंपनी चुनने के कंट्रोल ---
+st.markdown("### 🔍 अपना मार्केट और कंपनी चुनें")
+c_market, c_asset, c_time = st.columns([1.2, 1.5, 1])
 
-if market_type == "🇮🇳 भारतीय शेयर बाजार (NSE)":
+with c_market:
+    market_type = st.selectbox("मार्केट:", ["🇮🇳 भारतीय शेयर (NSE)", "🪙 क्रिप्टो (Crypto)"])
+
+if market_type == "🇮🇳 भारतीय शेयर (NSE)":
     assets = {
         "Reliance Industries": "RELIANCE.NS",
-        "Tata Consultancy Services (TCS)": "TCS.NS",
+        "TCS": "TCS.NS",
         "Tata Motors": "TATAMOTORS.NS",
         "HDFC Bank": "HDFCBANK.NS",
         "Infosys": "INFY.NS",
-        "State Bank of India (SBI)": "SBIN.NS"
+        "SBI": "SBIN.NS"
     }
-    period_choice = st.sidebar.selectbox("समय अवधि (Timeframe):", ["5d", "1mo", "6mo", "1y"], index=1)
-    interval_choice = "15m" if period_choice == "5d" else "1d"
+    time_options = ["5d", "1mo", "6mo", "1y"]
 else:
     assets = {
         "Bitcoin (BTC)": "BTC-INR",
         "Ethereum (ETH)": "ETH-INR",
         "Dogecoin (DOGE)": "DOGE-INR"
     }
-    period_choice = "1d"
-    interval_choice = "1m"
+    time_options = ["1d", "5d", "1mo"]
 
-selected_name = st.sidebar.selectbox("शेयर या कॉइन चुनें:", list(assets.keys()))
+with c_asset:
+    selected_name = st.selectbox("कंपनी / कॉइन:", list(assets.keys()))
+
+with c_time:
+    period_choice = st.selectbox("अवधि (Time):", time_options, index=0)
+
 ticker_symbol = assets[selected_name]
+if period_choice == "1d":
+    interval_choice = "1m"
+elif period_choice == "5d":
+    interval_choice = "15m"
+else:
+    interval_choice = "1d"
 
-if st.button("🔄 लाइव डेटा सिंक करें (Sync Now)"):
-    st.rerun()
+# रिफ्रेश और शेयर बार
+btn_col1, btn_col2 = st.columns([1, 2])
+with btn_col1:
+    if st.button("🔄 लाइव डेटा सिंक करें"):
+        st.rerun()
+with btn_col2:
+    with st.expander("🔗 इस ऐप को शेयर करें (Share Link)"):
+        st.code("https://streamlit.app", language="text")
+
+st.divider()
 
 # --- लाइव डेटा खींचना ---
 data = yf.download(ticker_symbol, period=period_choice, interval=interval_choice, progress=False)
@@ -68,7 +103,6 @@ if not data.empty:
     change_val = latest_price - start_price
     change_pct = round((change_val / start_price) * 100, 2)
 
-    # मुख्य कीमत कार्ड
     st.metric(
         label=f"{selected_name} ({ticker_symbol}) की ताजा कीमत",
         value=f"₹ {latest_price:,.2f}",
@@ -115,14 +149,11 @@ if not data.empty:
     final_chart = alt.layer(line, selectors, points, rules).properties(height=360)
     st.altair_chart(final_chart, use_container_width=True)
 
-    # --- नया फीचर: लाइव Profit / Loss कैलकुलेटर ---
+    # --- लाइव Profit / Loss कैलकुलेटर ---
     st.divider()
     st.subheader("🧮 लाइव Profit / Loss कैलकुलेटर")
-    st.caption(f"जांचें कि अगर आपने चुने गए समय की शुरुआत (₹ {start_price:,.2f}) में निवेश किया होता, तो आज कितना फायदा या नुकसान होता:")
-
     invest_amount = st.number_input("निवेश की राशि डालें (₹ में):", min_value=100, max_value=10000000, value=10000, step=1000)
 
-    # गणना (Calculation)
     units_bought = invest_amount / start_price
     current_value = units_bought * latest_price
     net_profit_loss = current_value - invest_amount
@@ -131,6 +162,5 @@ if not data.empty:
     c1.metric("खरीदी गई मात्रा (Units)", f"{units_bought:.4f}")
     c2.metric("आज की कुल वैल्यू", f"₹ {current_value:,.2f}")
     c3.metric("शुद्ध लाभ / हानि (P&L)", f"₹ {net_profit_loss:,.2f}", f"{change_pct}%")
-
 else:
     st.warning("डेटा लोड नहीं हो पाया, कृपया थोड़ा इंतजार करें या रिफ्रेश दबाएं।")
