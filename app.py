@@ -7,7 +7,7 @@ from streamlit_autorefresh import st_autorefresh
 st.set_page_config(page_title="Live Indian Stock & Crypto Terminal", page_icon="📈", layout="centered")
 
 # --- हर 10 सेकंड में अपने आप लाइव डेटा अपडेट करेगा ---
-st_autorefresh(interval=20000, key="live_market_auto_refresh")
+st_autorefresh(interval=10000, key="live_market_auto_refresh")
 
 # --- ऊपर की पट्टी: टाइटल और Dark/Light Theme Toggle ---
 top_col1, top_col2 = st.columns([3, 1.2])
@@ -22,25 +22,32 @@ if dark_mode:
     st.markdown("""
         <style>
         header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
-        .stApp { background-color: #12161F !important; color: #E6EDF3 !important; }
-        h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #E6EDF3 !important; }
+        .stApp { background-color: #12161F !important; color: #FFFFFF !important; }
+        h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #FFFFFF !important; }
         
-        /* Selectbox और Input बॉक्स (Dark) */
-        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
+        /* Selectbox और Input की सभी परतों को Dark रखना */
+        div[data-baseweb="select"] > div,
+        div[data-baseweb="select"] > div > div,
+        div[data-baseweb="input"] > div,
+        div[data-baseweb="base-input"] {
             background-color: #1E2430 !important;
-            color: #E6EDF3 !important;
+            color: #FFFFFF !important;
             border-color: #30363D !important;
         }
-        div[data-baseweb="select"] div, input { color: #E6EDF3 !important; }
+        div[data-baseweb="select"] *, input {
+            color: #FFFFFF !important;
+        }
         ul[role="listbox"], ul[role="listbox"] li {
             background-color: #1E2430 !important;
-            color: #E6EDF3 !important;
+            color: #FFFFFF !important;
+        }
+        ul[role="listbox"] li:hover {
+            background-color: #2D3545 !important;
         }
         
         /* Metric कार्ड्स और Delta बैज (Dark) */
         [data-testid="stMetricValue"] { color: #FFFFFF !important; }
         [data-testid="stMetricLabel"] p { color: #9BA3B4 !important; }
-        [data-testid="stMetricDelta"] > div { color: inherit !important; }
         </style>
     """, unsafe_allow_html=True)
 else:
@@ -50,16 +57,24 @@ else:
         .stApp { background-color: #F8FAFC !important; color: #0F172A !important; }
         h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #0F172A !important; }
         
-        /* Selectbox और Input बॉक्स (Light) */
-        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
+        /* Selectbox और Input की सभी परतों को एकदम White और अक्षरों को Black रखना */
+        div[data-baseweb="select"] > div,
+        div[data-baseweb="select"] > div > div,
+        div[data-baseweb="input"] > div,
+        div[data-baseweb="base-input"] {
             background-color: #FFFFFF !important;
             color: #0F172A !important;
             border-color: #CBD5E1 !important;
         }
-        div[data-baseweb="select"] div, input { color: #0F172A !important; }
+        div[data-baseweb="select"] *, input {
+            color: #0F172A !important;
+        }
         ul[role="listbox"], ul[role="listbox"] li {
             background-color: #FFFFFF !important;
             color: #0F172A !important;
+        }
+        ul[role="listbox"] li:hover {
+            background-color: #E2E8F0 !important;
         }
         
         /* Metric कार्ड्स और Delta बैज (Light) */
@@ -257,4 +272,3 @@ if not data.empty:
     c2.metric("आज की कुल वैल्यू", f"₹ {current_value:,.2f}")
     c3.metric("शुद्ध लाभ / हानि (P&L)", f"₹ {net_profit_loss:,.2f}", f"{change_pct}%")
 else:
-    st.warning("डेटा लोड नहीं हो पाया, कृपया थोड़ा इंतजार करें...")
