@@ -1,3 +1,8 @@
+from streamlit_autorefresh import st_autorefresh
+
+# हर 60 सेकंड (60,000 मिलीसेकंड) में अपने आप लाइव डेटा अपडेट करेगा
+st_autorefresh(interval=10000, key="crypto_live_refresh")
+
 import streamlit as st
 import pandas as pd
 import yfinance as yf
