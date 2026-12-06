@@ -6,7 +6,7 @@ from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(page_title="Live Indian Stock & Crypto Terminal", page_icon="📈", layout="centered")
 
-# --- हर 10 सेकंड में अपने आप लाइव डेटा अपडेट करेगा (बिना बटन दबाए) ---
+# --- हर 10 सेकंड में अपने आप लाइव डेटा अपडेट करेगा ---
 st_autorefresh(interval=20000, key="live_market_auto_refresh")
 
 # --- ऊपर की पट्टी: टाइटल और Dark/Light Theme Toggle ---
@@ -17,24 +17,30 @@ with top_col2:
     st.write("")
     dark_mode = st.toggle("🌙 Dark Mode", value=True)
 
-# --- दोनों थीम (Dark & Light) के लिए 100% क्लियर CSS ---
+# --- दोनों थीम (Dark & Light) के लिए 100% परफेक्ट और क्लियर CSS ---
 if dark_mode:
     st.markdown("""
         <style>
         header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
         .stApp { background-color: #12161F !important; color: #E6EDF3 !important; }
-        h1, h2, h3, p, label, span, .stMarkdown { color: #E6EDF3 !important; }
+        h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #E6EDF3 !important; }
+        
+        /* Selectbox और Input बॉक्स (Dark) */
         div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
             background-color: #1E2430 !important;
             color: #E6EDF3 !important;
             border-color: #30363D !important;
         }
+        div[data-baseweb="select"] div, input { color: #E6EDF3 !important; }
         ul[role="listbox"], ul[role="listbox"] li {
             background-color: #1E2430 !important;
             color: #E6EDF3 !important;
         }
+        
+        /* Metric कार्ड्स और Delta बैज (Dark) */
         [data-testid="stMetricValue"] { color: #FFFFFF !important; }
         [data-testid="stMetricLabel"] p { color: #9BA3B4 !important; }
+        [data-testid="stMetricDelta"] > div { color: inherit !important; }
         </style>
     """, unsafe_allow_html=True)
 else:
@@ -42,18 +48,28 @@ else:
         <style>
         header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
         .stApp { background-color: #F8FAFC !important; color: #0F172A !important; }
-        h1, h2, h3, p, label, span, .stMarkdown { color: #0F172A !important; }
+        h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #0F172A !important; }
+        
+        /* Selectbox और Input बॉक्स (Light) */
         div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
             background-color: #FFFFFF !important;
             color: #0F172A !important;
             border-color: #CBD5E1 !important;
         }
+        div[data-baseweb="select"] div, input { color: #0F172A !important; }
         ul[role="listbox"], ul[role="listbox"] li {
             background-color: #FFFFFF !important;
             color: #0F172A !important;
         }
+        
+        /* Metric कार्ड्स और Delta बैज (Light) */
         [data-testid="stMetricValue"] { color: #0F172A !important; }
         [data-testid="stMetricLabel"] p { color: #475569 !important; }
+        [data-testid="stMetricDelta"] {
+            background-color: #E2E8F0 !important;
+            padding: 2px 8px !important;
+            border-radius: 12px !important;
+        }
         </style>
     """, unsafe_allow_html=True)
 
@@ -173,11 +189,11 @@ if not data.empty:
     )
 
     # --- स्मूथ इंटरैक्टिव चार्ट (Dark & Light दोनों में परफेक्ट) ---
-    line_color = "#00E676" if change_val >= 0 else "#FF5252"
-    fill_rgba = "rgba(0, 230, 118, 0.22)" if change_val >= 0 else "rgba(255, 82, 82, 0.22)"
+    line_color = "#00C853" if change_val >= 0 else "#FF3D00"
+    fill_rgba = "rgba(0, 200, 83, 0.22)" if change_val >= 0 else "rgba(255, 61, 0, 0.22)"
     chart_bg = "#12161F" if dark_mode else "#F8FAFC"
-    axis_color = "#9BA3B4" if dark_mode else "#475569"
-    grid_color = "#232936" if dark_mode else "#E2E8F0"
+    axis_color = "#9BA3B4" if dark_mode else "#334155"
+    grid_color = "#232936" if dark_mode else "#CBD5E1"
 
     nearest = alt.selection_point(nearest=True, on="mouseover", fields=["Time"], empty=False)
 
