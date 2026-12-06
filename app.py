@@ -7,7 +7,7 @@ from streamlit_autorefresh import st_autorefresh
 st.set_page_config(page_title="Live Indian Stock & Crypto Terminal", page_icon="📈", layout="centered")
 
 # --- हर 10 सेकंड में अपने आप लाइव डेटा अपडेट करेगा ---
-st_autorefresh(interval=10000, key="live_market_auto_refresh")
+st_autorefresh(interval=20000, key="live_market_auto_refresh")
 
 # --- ऊपर की पट्टी: टाइटल और Dark/Light Theme Toggle ---
 top_col1, top_col2 = st.columns([3, 1.2])
