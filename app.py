@@ -3,102 +3,99 @@ import pandas as pd
 import yfinance as yf
 import altair as alt
 
-st.set_page_config(page_title="Live Market & Profit Terminal", page_icon="📈", layout="centered")
+st.set_page_config(page_title="Live Indian Stock & Crypto Terminal", page_icon="📈", layout="centered")
 
-# --- ऊपर की पट्टी: टाइटल और Eye-Comfort Dark Mode स्विच ---
-top_col1, top_col2 = st.columns([3, 1])
-with top_col1:
-    st.title("📈 Live Indian Stock & Crypto Terminal")
-with top_col2:
-    st.write("")
-    dark_mode = st.toggle("🌙 Eye-Comfort Dark", value=True)
+# --- ऊपर की पट्टी (पेंसिल/गिटहब) छुपाना ---
+st.markdown("""
+    <style>
+    header[data-testid="stHeader"], #MainMenu, footer {
+        display: none !important;
+    }
+    .stButton > button {
+        background-color: #1F6FEB !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 0.45rem 1rem !important;
+    }
+    .stButton > button:hover {
+        background-color: #388BFD !important;
+    }
+    </style>
+""", unsafe_allow_html=True)
 
-# --- CSS: ऊपर की पट्टी (पेंसिल/गिटहब) हटाना और Eye-Comfort थीम सेट करना ---
-if dark_mode:
-    st.markdown("""
-        <style>
-        /* ऊपर की पूरी पट्टी और फुटर छुपाना */
-        header[data-testid="stHeader"], #MainMenu, footer {
-            display: none !important;
-        }
-        /* Eye-Comfort स्लेट डार्क बैकग्राउंड */
-        .stApp {
-            background-color: #12161F;
-            color: #E6EDF3;
-        }
-        /* सभी हेडिंग्स और लेबल को साफ हल्का सफेद रखना */
-        h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p {
-            color: #E6EDF3 !important;
-        }
-        /* Selectbox और Number Input को डार्क स्टाइल देना */
-        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
-            background-color: #1E2430 !important;
-            color: #E6EDF3 !important;
-            border-color: #30363D !important;
-        }
-        div[data-baseweb="select"] span, input {
-            color: #E6EDF3 !important;
-        }
-        /* रिफ्रेश बटन को सुंदर डार्क स्टाइल देना */
-        .stButton > button {
-            background-color: #1F6FEB !important;
-            color: #FFFFFF !important;
-            border: none !important;
-            border-radius: 8px !important;
-            padding: 0.45rem 1rem !important;
-        }
-        .stButton > button:hover {
-            background-color: #388BFD !important;
-        }
-        /* Metric कार्ड्स के नंबर साफ दिखाना */
-        [data-testid="stMetricValue"] {
-            color: #FFFFFF !important;
-        }
-        [data-testid="stMetricLabel"] p {
-            color: #9BA3B4 !important;
-        }
-        </style>
-    """, unsafe_allow_html=True)
-else:
-    st.markdown("""
-        <style>
-        header[data-testid="stHeader"], #MainMenu, footer {
-            display: none !important;
-        }
-        .stApp {
-            background-color: #F8FAFC;
-            color: #0F172A;
-        }
-        </style>
-    """, unsafe_allow_html=True)
+st.title("📈 Live Indian Stock & Crypto Terminal")
 
-# --- मार्केट और कंपनी चुनने के कंट्रोल ---
-st.markdown("### 🔍 अपना मार्केट और कंपनी चुनें")
-c_market, c_asset, c_time = st.columns([1.2, 1.5, 1])
+# --- भारत की प्रमुख कंपनियाँ (NSE) और टॉप क्रिप्टोकरेंसी ---
+INDIAN_STOCKS = {
+    "Reliance Industries": "RELIANCE.NS",
+    "Tata Consultancy Services (TCS)": "TCS.NS",
+    "Tata Motors": "TATAMOTORS.NS",
+    "Tata Steel": "TATASTEEL.NS",
+    "Tata Power": "TATAPOWER.NS",
+    "Titan Company (Tata)": "TITAN.NS",
+    "Infosys": "INFY.NS",
+    "Wipro": "WIPRO.NS",
+    "HCL Technologies": "HCLTECH.NS",
+    "Tech Mahindra": "TECHM.NS",
+    "HDFC Bank": "HDFCBANK.NS",
+    "ICICI Bank": "ICICIBANK.NS",
+    "State Bank of India (SBI)": "SBIN.NS",
+    "Axis Bank": "AXISBANK.NS",
+    "Kotak Mahindra Bank": "KOTAKBANK.NS",
+    "Bajaj Finance": "BAJFINANCE.NS",
+    "Bharti Airtel": "BHARTIARTL.NS",
+    "ITC Limited": "ITC.NS",
+    "Hindustan Unilever (HUL)": "HINDUNILVR.NS",
+    "Larsen & Toubro (L&T)": "LT.NS",
+    "Maruti Suzuki": "MARUTI.NS",
+    "Mahindra & Mahindra (M&M)": "M&M.NS",
+    "Sun Pharma": "SUNPHARMA.NS",
+    "Adani Enterprises": "ADANIENT.NS",
+    "Adani Ports": "ADANIPORTS.NS",
+    "NTPC": "NTPC.NS",
+    "Power Grid Corp": "POWERGRID.NS",
+    "Coal India": "COALINDIA.NS",
+    "Asian Paints": "ASIANPAINT.NS",
+    "UltraTech Cement": "ULTRACEMCO.NS",
+    "Zomato (Eternal)": "ETERNAL.NS",
+    "Paytm (One97)": "PAYTM.NS",
+    "IRCTC": "IRCTC.NS",
+    "HAL (Hindustan Aeronautics)": "HAL.NS",
+    "BEL (Bharat Electronics)": "BEL.NS"
+}
+
+CRYPTO_COINS = {
+    "Bitcoin (BTC)": "BTC-INR",
+    "Ethereum (ETH)": "ETH-INR",
+    "Solana (SOL)": "SOL-INR",
+    "XRP (Ripple)": "XRP-INR",
+    "BNB (Binance Coin)": "BNB-INR",
+    "Dogecoin (DOGE)": "DOGE-INR",
+    "Cardano (ADA)": "ADA-INR",
+    "Avalanche (AVAX)": "AVAX-INR",
+    "Polkadot (DOT)": "DOT-INR",
+    "Polygon (POL)": "POL-INR",
+    "Chainlink (LINK)": "LINK-INR",
+    "Shiba Inu (SHIB)": "SHIB-INR"
+}
+
+# --- मार्केट और कंपनी चुनने के कंट्रोल (Searchable Dropdown) ---
+st.markdown("### 🔍 अपना मार्केट और कंपनी चुनें (आप टाइप करके सर्च भी कर सकते हैं)")
+c_market, c_asset, c_time = st.columns([1.2, 1.8, 1])
 
 with c_market:
     market_type = st.selectbox("मार्केट:", ["🇮🇳 भारतीय शेयर (NSE)", "🪙 क्रिप्टो (Crypto)"])
 
 if market_type == "🇮🇳 भारतीय शेयर (NSE)":
-    assets = {
-        "Reliance Industries": "RELIANCE.NS",
-        "TCS": "TCS.NS",
-        "Tata Motors": "TATAMOTORS.NS",
-        "HDFC Bank": "HDFCBANK.NS",
-        "Infosys": "INFY.NS",
-        "SBI": "SBIN.NS"
-    }
-    time_options = ["5d", "1mo", "6mo", "1y"]
+    assets = INDIAN_STOCKS
+    time_options = ["5d", "1mo", "6mo", "1y", "5y"]
 else:
-    assets = {
-        "Bitcoin (BTC)": "BTC-INR",
-        "Ethereum (ETH)": "ETH-INR",
-        "Dogecoin (DOGE)": "DOGE-INR"
-    }
-    time_options = ["1d", "5d", "1mo"]
+    assets = CRYPTO_COINS
+    time_options = ["1d", "5d", "1mo", "6mo"]
 
 with c_asset:
-    selected_name = st.selectbox("कंपनी / कॉइन:", list(assets.keys()))
+    selected_name = st.selectbox("कंपनी / कॉइन चुनें या लिखें:", list(assets.keys()))
 
 with c_time:
     period_choice = st.selectbox("अवधि (Time):", time_options, index=0)
@@ -146,11 +143,9 @@ if not data.empty:
         delta=f"₹ {change_val:,.2f} ({change_pct}%)"
     )
 
-    # --- स्मूथ इंटरैक्टिव चार्ट (Dark & Light दोनों में साफ दिखने वाला) ---
+    # --- स्मूथ इंटरैक्टिव चार्ट (Eye-Comfort Dark Background के साथ) ---
     line_color = "#00E676" if change_val >= 0 else "#FF5252"
     fill_rgba = "rgba(0, 230, 118, 0.22)" if change_val >= 0 else "rgba(255, 82, 82, 0.22)"
-    axis_text_color = "#9BA3B4" if dark_mode else "#475569"
-    grid_color = "#232936" if dark_mode else "#E2E8F0"
 
     nearest = alt.selection_point(nearest=True, on="mouseover", fields=["Time"], empty=False)
 
@@ -179,19 +174,23 @@ if not data.empty:
         ]
     ).add_params(nearest)
 
-    points = line.mark_point(color=line_color, fill="#12161F" if dark_mode else "white", size=120, strokeWidth=3).encode(
+    points = line.mark_point(color=line_color, fill="#12161F", size=120, strokeWidth=3).encode(
         opacity=alt.condition(nearest, alt.value(1), alt.value(0))
     )
 
     rules = alt.Chart(df).mark_rule(color="#6E7681", strokeDash=[4, 4]).encode(x="Time:T").transform_filter(nearest)
 
-    final_chart = alt.layer(line, selectors, points, rules).properties(height=360).configure_view(
-        strokeWidth=0
+    final_chart = alt.layer(line, selectors, points, rules).properties(
+        height=360,
+        background="#12161F"
+    ).configure_view(
+        strokeWidth=0,
+        fill="#12161F"
     ).configure_axis(
-        labelColor=axis_text_color,
-        titleColor=axis_text_color,
-        gridColor=grid_color,
-        domainColor=grid_color
+        labelColor="#9BA3B4",
+        titleColor="#9BA3B4",
+        gridColor="#232936",
+        domainColor="#232936"
     )
 
     st.altair_chart(final_chart, use_container_width=True)
