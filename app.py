@@ -9,82 +9,20 @@ st.set_page_config(page_title="Live Indian Stock & Crypto Terminal", page_icon="
 # --- हर 10 सेकंड में अपने आप लाइव डेटा अपडेट करेगा ---
 st_autorefresh(interval=20000, key="live_market_auto_refresh")
 
-# --- ऊपर की पट्टी: टाइटल और Dark/Light Theme Toggle ---
-top_col1, top_col2 = st.columns([3, 1.2])
-with top_col1:
-    st.title("📈 Live Indian Stock & Crypto Terminal")
-with top_col2:
-    st.write("")
-    dark_mode = st.toggle("🌙 Dark Mode", value=True)
+# --- ऊपर की एडमिन पट्टी छुपाना और साफ Light UI स्टाइल ---
+st.markdown("""
+    <style>
+    header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
+    .stApp { background-color: #F8FAFC; color: #0F172A; }
+    [data-testid="stMetricDelta"] {
+        background-color: #E2E8F0;
+        padding: 3px 10px;
+        border-radius: 12px;
+    }
+    </style>
+""", unsafe_allow_html=True)
 
-# --- दोनों थीम (Dark & Light) के लिए High-Specificity CSS ---
-if dark_mode:
-    st.markdown("""
-        <style>
-        header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
-        [data-testid="stAppViewContainer"], .stApp { background-color: #12161F !important; color: #FFFFFF !important; }
-        h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #FFFFFF !important; }
-
-        /* Selectbox और Number Input बॉक्स (Dark Mode) */
-        [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] div[data-baseweb="input"] > div,
-        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] button {
-            background-color: #1E2430 !important;
-            color: #FFFFFF !important;
-            border-color: #30363D !important;
-        }
-        [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] div[data-baseweb="select"] *,
-        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] input {
-            color: #FFFFFF !important;
-            -webkit-text-fill-color: #FFFFFF !important;
-        }
-        div[data-baseweb="popover"] ul, div[data-baseweb="popover"] li {
-            background-color: #1E2430 !important;
-            color: #FFFFFF !important;
-        }
-        div[data-baseweb="popover"] li:hover { background-color: #2D3545 !important; }
-
-        /* Metric कार्ड्स (Dark Mode) */
-        [data-testid="stMetricValue"] { color: #FFFFFF !important; }
-        [data-testid="stMetricLabel"] p { color: #9BA3B4 !important; }
-        </style>
-    """, unsafe_allow_html=True)
-else:
-    st.markdown("""
-        <style>
-        header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
-        [data-testid="stAppViewContainer"], .stApp { background-color: #F8FAFC !important; color: #0F172A !important; }
-        h1, h2, h3, p, label, .stMarkdown, [data-testid="stWidgetLabel"] p { color: #0F172A !important; }
-
-        /* Selectbox और Number Input बॉक्स (Light Mode - एकदम सफेद बॉक्स और काले अक्षर) */
-        [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] div[data-baseweb="input"] > div,
-        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] button {
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-            border-color: #CBD5E1 !important;
-        }
-        [data-testid="stAppViewContainer"] [data-testid="stSelectbox"] div[data-baseweb="select"] *,
-        [data-testid="stAppViewContainer"] [data-testid="stNumberInput"] input {
-            color: #0F172A !important;
-            -webkit-text-fill-color: #0F172A !important;
-        }
-        div[data-baseweb="popover"] ul, div[data-baseweb="popover"] li {
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-        }
-        div[data-baseweb="popover"] li:hover { background-color: #E2E8F0 !important; }
-
-        /* Metric कार्ड्स (Light Mode) */
-        [data-testid="stMetricValue"] { color: #0F172A !important; }
-        [data-testid="stMetricLabel"] p { color: #475569 !important; }
-        [data-testid="stMetricDelta"] {
-            background-color: #E2E8F0 !important;
-            padding: 2px 8px !important;
-            border-radius: 12px !important;
-        }
-        </style>
-    """, unsafe_allow_html=True)
+st.title("📈 Live Indian Stock & Crypto Terminal")
 
 # --- भारत की प्रमुख कंपनियाँ (NSE) और टॉप क्रिप्टोकरेंसी ---
 INDIAN_STOCKS = {
@@ -180,6 +118,7 @@ if not data.empty:
     if isinstance(df["Price"], pd.DataFrame):
         df["Price"] = df["Price"].iloc[:, 0]
 
+    # भारतीय समय (IST) में बदलना
     if df["Time"].dt.tz is None:
         df["Time"] = df["Time"].dt.tz_localize("UTC").dt.tz_convert("Asia/Kolkata")
     else:
@@ -200,28 +139,41 @@ if not data.empty:
         delta=f"₹ {change_val:,.2f} ({change_pct}%)"
     )
 
+    # --- ज़ूम किया हुआ स्मूथ इंटरैक्टिव चार्ट (Ball Point & Tooltip के साथ) ---
     line_color = "#00C853" if change_val >= 0 else "#FF3D00"
-    fill_rgba = "rgba(0, 200, 83, 0.22)" if change_val >= 0 else "rgba(255, 61, 0, 0.22)"
-    chart_bg = "#12161F" if dark_mode else "#F8FAFC"
-    axis_color = "#9BA3B4" if dark_mode else "#334155"
-    grid_color = "#232936" if dark_mode else "#CBD5E1"
+    fill_rgba = "rgba(0, 200, 83, 0.20)" if change_val >= 0 else "rgba(255, 61, 0, 0.20)"
+
+    min_price = float(df["Price"].min())
+    max_price = float(df["Price"].max())
+    padding = (max_price - min_price) * 0.15 if max_price != min_price else max_price * 0.01
+    y_domain = [min_price - padding, max_price + padding]
 
     nearest = alt.selection_point(nearest=True, on="mouseover", fields=["Time"], empty=False)
 
-    line = alt.Chart(df).mark_area(
-        line={"color": line_color, "width": 2.5},
+    area = alt.Chart(df).mark_area(
         interpolate="monotone",
+        clip=True,
         color=alt.Gradient(
             gradient="linear",
             stops=[
                 alt.GradientStop(color=fill_rgba, offset=0),
-                alt.GradientStop(color="rgba(18, 22, 31, 0.0)", offset=1),
+                alt.GradientStop(color="rgba(248, 250, 252, 0.0)", offset=1),
             ],
             x1=1, x2=1, y1=1, y2=0
         )
     ).encode(
         x=alt.X("Time:T", title="समय / तारीख"),
-        y=alt.Y("Price:Q", scale=alt.Scale(zero=False), title="कीमत (INR)")
+        y=alt.Y("Price:Q", scale=alt.Scale(domain=y_domain), title="कीमत (INR)")
+    )
+
+    line = alt.Chart(df).mark_line(
+        color=line_color,
+        width=2.5,
+        interpolate="monotone",
+        clip=True
+    ).encode(
+        x="Time:T",
+        y=alt.Y("Price:Q", scale=alt.Scale(domain=y_domain))
     )
 
     selectors = alt.Chart(df).mark_point().encode(
@@ -233,26 +185,41 @@ if not data.empty:
         ]
     ).add_params(nearest)
 
-    points = line.mark_point(color=line_color, fill=chart_bg, size=120, strokeWidth=3).encode(
+    points = line.mark_point(color=line_color, fill="#FFFFFF", size=120, strokeWidth=3).encode(
         opacity=alt.condition(nearest, alt.value(1), alt.value(0))
     )
 
-    rules = alt.Chart(df).mark_rule(color="#6E7681", strokeDash=[4, 4]).encode(x="Time:T").transform_filter(nearest)
+    rules = alt.Chart(df).mark_rule(color="#64748B", strokeDash=[4, 4]).encode(x="Time:T").transform_filter(nearest)
 
-    final_chart = alt.layer(line, selectors, points, rules).properties(
+    final_chart = alt.layer(area, line, selectors, points, rules).properties(
         height=360,
-        background=chart_bg
+        background="#F8FAFC"
     ).configure_view(
         strokeWidth=0,
-        fill=chart_bg
+        fill="#F8FAFC"
     ).configure_axis(
-        labelColor=axis_color,
-        titleColor=axis_color,
-        gridColor=grid_color,
-        domainColor=grid_color
+        labelColor="#334155",
+        titleColor="#334155",
+        gridColor="#E2E8F0",
+        domainColor="#CBD5E1"
     )
 
     st.altair_chart(final_chart, use_container_width=True)
 
+    # --- लाइव Profit / Loss कैलकुलेटर ---
     st.divider()
     st.subheader("🧮 लाइव Profit / Loss कैलकुलेटर")
+    st.write(f"जांचें कि अगर आपने चुनी गई अवधि की शुरुआत (**₹ {start_price:,.2f}**) में निवेश किया होता, तो आज कितना फायदा या नुकसान होता:")
+
+    invest_amount = st.number_input("निवेश की राशि डालें (₹ में):", min_value=100, max_value=10000000, value=10000, step=1000)
+
+    units_bought = invest_amount / start_price
+    current_value = units_bought * latest_price
+    net_profit_loss = current_value - invest_amount
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("खरीदी गई मात्रा (Units)", f"{units_bought:.4f}")
+    c2.metric("आज की कुल वैल्यू", f"₹ {current_value:,.2f}")
+    c3.metric("शुद्ध लाभ / हानि (P&L)", f"₹ {net_profit_loss:,.2f}", f"{change_pct}%")
+else:
+    st.warning("डेटा लोड नहीं हो पाया, कृपया थोड़ा इंतजार करें...")
